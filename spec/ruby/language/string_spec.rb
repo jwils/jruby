@@ -304,4 +304,25 @@ describe "Ruby String interpolation" do
     RUBY
     eval(code).should_not.frozen?
   end
+
+  it "returns an ASCII only String when a non-String object is interpolated into ASCII only text" do
+    "abc#{1}def".ascii_only?.should be_true
+    "abc#{:sym}def".ascii_only?.should be_true
+    "abc#{1.5}def".ascii_only?.should be_true
+  end
+
+  it "returns a String whose hash agrees with eql? for a byte-identical literal" do
+    interpolated = "abc#{1}def"
+    literal = "abc1def"
+    interpolated.should eql(literal)
+    interpolated.hash.should == literal.hash
+    [interpolated, literal].uniq.size.should == 1
+  end
+
+  it "returns an ASCII only String for an ASCII only squiggly heredoc" do
+    value = <<~EOS
+      hello world
+    EOS
+    value.ascii_only?.should be_true
+  end
 end
